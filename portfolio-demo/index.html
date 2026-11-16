@@ -18,6 +18,7 @@
     </a>
     <nav class="nav-links" aria-label="主要">
       <a href="#gallery">作品</a>
+      <a href="#light">光線</a>
       <a href="#studio">試掛</a>
       <a href="#about">關於</a>
       <a href="#contact">聯絡</a>
@@ -31,14 +32,31 @@
     <div class="hero-visual">
         <div class="hero-num" id="hero-num" aria-hidden="true">07</div>
         <figure class="hero-frame">
-          <div class="hero-shot">
+          <div class="hero-shot" id="hero-shot">
           <img id="hero-img" src="07-wheatstacks.jpg" alt="短而密的筆觸畫出兩座圓頂麥堆，在田野上投下長影，斜光像是日出或日落。" width="1600" height="948">
-          <button type="button" class="zoom-btn" id="zoom-btn">放大筆觸</button>
+          <canvas id="hero-gl" class="hero-gl" aria-hidden="true"></canvas>
+          <img id="hero-sketch" class="stage-layer" alt="" hidden>
+          <img id="hero-block" class="stage-layer" alt="" hidden>
+          <canvas id="process-fx" class="process-fx" aria-hidden="true"></canvas>
+          <div class="shot-btns">
+            <button type="button" class="zoom-btn" id="depth-btn" aria-pressed="false">走進畫裡</button>
+            <button type="button" class="zoom-btn" id="tilt-btn" hidden>允許傾斜</button>
+            <button type="button" class="zoom-btn" id="zoom-btn">放大筆觸</button>
+          </div>
           </div>
         </figure>
         <div class="hero-titles">
           <p class="hero-en" id="hero-en">Stacks of Wheat (End of Summer)</p>
           <h1 class="hero-zh" id="hero-zh">麥堆（夏末）</h1>
+        </div>
+        <div class="process" id="process">
+          <div class="process-head">
+            <h2>作畫過程重播</h2>
+            <span class="process-stage" id="process-stage-label">完成</span>
+          </div>
+          <input type="range" id="process-slider" min="0" max="100" value="100" step="0.1" aria-label="作畫過程重播，從素描到完成">
+          <div class="process-ticks" aria-hidden="true"><span>素描</span><span>舖色</span><span>完成</span></div>
+          <p class="process-note">演算法模擬示意，非畫家真實作畫過程</p>
         </div>
       </div>
 
@@ -73,7 +91,31 @@
     <div class="dock">
       <div class="filters" id="filters" role="tablist" aria-label="依創作時期篩選"></div>
       <div class="lineup" id="lineup" role="listbox" aria-label="九件作品橫列，點選或用方向鍵切換"></div>
-      <p class="hint">點選或用 ← → 切換　·　選中的作品會走到主畫面前方</p>
+      <p class="hint">點選或用 ← → 切換　·　打開「走進畫裡」後，移動游標或拖曳可走進層次　·　麥堆系列可看<a href="#light">一天的光線</a></p>
+    </div>
+  </section>
+
+
+  <section id="light" class="light-section">
+    <div class="section-head">
+      <p class="eyebrow">一天的光線　／　LIGHT</p>
+      <h2>同一組麥堆，不同的光</h2>
+      <p class="lede">1890 到 1891 年，莫奈在吉維尼反覆畫田裡的麥堆。下面六件都是芝加哥藝術博物館所藏的系列真跡，依各畫標題與博物館圖說所描述的光線、季節排列。這不是同一天的連續紀錄，也不是把不同畫布接成延時攝影；只是把真跡並置，讓你自己看光如何改寫同一個母題。</p>
+    </div>
+    <div class="light-stage">
+      <div class="light-frames" id="light-frames"></div>
+      <div class="light-caption">
+        <p class="light-kicker" id="light-kicker"></p>
+        <h3 id="light-title-zh"></h3>
+        <p class="light-title-en" id="light-title-en"></p>
+        <p id="light-meta"></p>
+        <p class="light-note" id="light-note"></p>
+        <p class="light-source" id="light-source"></p>
+      </div>
+    </div>
+    <div class="light-timeline">
+      <input type="range" id="light-slider" min="0" max="100" value="0" step="0.1" aria-label="在麥堆系列真跡之間切換光線">
+      <div class="light-stops" id="light-stops"></div>
     </div>
   </section>
 
@@ -138,7 +180,7 @@
       <div class="about-copy">
         <p>本站是一份<strong>互動作品集的架構示範</strong>，用來讓人看懂「一排作品、主畫面放大、右側卡片、再加一個可自己玩的試掛區」這類網站做完後長什麼樣子。畫作全部是克勞德・莫奈（Claude Monet，1840–1926）的真跡數位圖，並註明博物館出處與授權；不是虛構畫家的作品集，也不是把原作說成站主自己的畫。</p>
         <p>莫奈是法國印象派的開創者之一。他常畫身邊的人與最熟悉的地方：塞納河沿岸、海邊、後來在吉維尼買下的宅邸，以及反覆描繪的麥堆與睡蓮。他主張戶外寫生，也會回到畫室修改。芝加哥藝術博物館形容，只有透過系列創作，他才能畫出自己所經驗的那一瞬光與空氣。<a href="https://www.artic.edu/artists/35809/claude-monet" target="_blank" rel="noopener">來源：芝加哥藝術博物館藝術家頁</a></p>
-        <p>這個示範服務一個未來可能的教學題目：「不會寫程式，用 AI 做出國外設計師等級的互動作品集」。結構可以原封不動換成你自己的畫——只要改 <code>works.js</code> 與 <code></code> 裡的檔案。</p>
+        <p>這個示範服務一個未來可能的教學題目：「不會寫程式，用 AI 做出國外設計師等級的互動作品集」。結構可以原封不動換成你自己的畫——只要改 <code>works.js</code> 與圖片檔即可。</p>
       </div>
       <ol class="timeline">
         <li>
@@ -231,6 +273,7 @@
   </div>
 
   <script src="works.js"></script>
+  <script src="depth.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

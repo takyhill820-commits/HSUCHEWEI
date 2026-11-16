@@ -103,6 +103,19 @@
         w.license + "。";
       ul.appendChild(li);
     });
+    if (window.WHEAT_SERIES) {
+      window.WHEAT_SERIES.forEach(function (w) {
+        if (WORKS.some(function (x) { return x.sourceUrl === w.sourceUrl; })) return;
+        const li = document.createElement("li");
+        li.innerHTML = "麥堆系列　" + w.titleZh + "（" + w.titleEn + "），" + w.year +
+          "。Claude Monet。" +
+          '<a href="' + w.sourceUrl + '" target="_blank" rel="noopener">' + w.sourceName + "</a>。" +
+          w.creditLine + "。" +
+          '<a href="' + w.commonsUrl + '" target="_blank" rel="noopener">維基共享資源</a>。' +
+          w.license + "。";
+        ul.appendChild(li);
+      });
+    }
   }
 
   function setHangSize(work) {
@@ -145,6 +158,7 @@
         $("hang-img").alt = work.alt;
         $("hang-label").textContent = work.num + "　" + work.titleZh + "　" + work.sizeZh;
         setHangSize(work);
+        loadExtras(work);
         window.requestAnimationFrame(() => {
           heroImg.classList.add("is-in");
           heroNum.classList.add("is-in");
@@ -159,6 +173,7 @@
       $("hang-img").alt = work.alt;
       $("hang-label").textContent = work.num + "　" + work.titleZh + "　" + work.sizeZh;
       setHangSize(work);
+      loadExtras(work);
     }
   }
 
@@ -187,6 +202,7 @@
     let id = null;
     if (parts[0] === "w" && parts[1]) { section = "gallery"; id = parts[1]; }
     else if (parts[0] === "studio") { section = "studio"; id = parts[1] || null; }
+    else if (parts[0] === "light") { section = "light"; if (parts[1]) jumpLight(parts[1]); }
     else if (parts[0] === "about" || parts[0] === "contact" || parts[0] === "gallery") {
       section = parts[0];
     } else if (parts[0]) {
@@ -210,6 +226,299 @@
     const ni = vis[(pos + dir + vis.length) % vis.length];
     select(ni, { pushHash: true });
   }
+
+
+
+  /* ===== 走進畫裡 / 作畫過程 / 一天的光線 ===== */
+  let depthView = null;
+  let depthOn = false;
+  let tiltOn = false;
+  const maskImg = new Image();
+  maskImg.src = "stroke-mask.jpg";
+  const processTmp = document.createElement("canvas");
+  const processMask = document.createElement("canvas");
+
+  function loadExtras(work) {
+    const sk = $("hero-sketch");
+    const bl = $("hero-block");
+    if (sk) sk.src = work.sketch;
+    if (bl) bl.src = work.block;
+    const slider = $("process-slider");
+    if (slider) {
+      slider.value = "100";
+      $("process-stage-label").textContent = "完成";
+    }
+    if ($("process-fx")) $("process-fx").classList.remove("is-on");
+    if (depthView && work.depth) {
+      depthView.setSources(work.image, work.depth).then(function () {
+        applyDepthVisibility();
+      });
+    }
+  }
+
+  function applyDepthVisibility() {
+    const slider = $("process-slider");
+    const t = slider ? parseFloat(slider.value) : 100;
+    const want = depthOn && t >= 99.5 && depthView && depthView.supported && depthView.ready;
+    if (depthView) depthView.setEnabled(want);
+    const shot = $("hero-shot");
+    if (shot) shot.classList.toggle("is-depth", !!want);
+  }
+
+  function pointerNorm(e, el) {
+    const r = el.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / Math.max(r.width, 1)) * 2 - 1;
+    const y = -(((e.clientY - r.top) / Math.max(r.height, 1)) * 2 - 1);
+    return { x: x, y: y };
+  }
+
+  function initDepth() {
+    const canvas = $("hero-gl");
+    const shot = $("hero-shot");
+    const btn = $("depth-btn");
+    const tiltBtn = $("tilt-btn");
+    if (!canvas || !window.DepthView) return;
+    depthView = new window.DepthView();
+    const ok = depthView.attach(canvas);
+    if (!ok) {
+      btn.addEventListener("click", function () {
+        toast("這個瀏覽器沒有 WebGL，深度效果無法開啟。畫面仍可正常瀏覽。");
+      });
+      return;
+    }
+    btn.addEventListener("click", function () {
+      depthOn = !depthOn;
+      btn.setAttribute("aria-pressed", depthOn ? "true" : "false");
+      if (depthOn && parseFloat($("process-slider").value) < 99.5) {
+        $("process-slider").value = "100";
+        $("process-stage-label").textContent = "完成";
+        $("process-fx").classList.remove("is-on");
+      }
+      applyDepthVisibility();
+      if (depthOn) {
+        toast("移動游標或在畫面上拖曳，走進層次。手機可開啟傾斜。");
+        const needsPerm = typeof DeviceOrientationEvent !== "undefined" &&
+          typeof DeviceOrientationEvent.requestPermission === "function";
+        const maybeTilt = "DeviceOrientationEvent" in window;
+        if (maybeTilt) {
+          tiltBtn.hidden = false;
+          if (!needsPerm) enableTilt();
+        }
+      } else {
+        depthView.resetPointer();
+        tiltBtn.hidden = true;
+      }
+    });
+
+    let draggingDepth = false;
+    shot.addEventListener("pointermove", function (e) {
+      if (!depthOn) return;
+      if (e.pointerType === "touch" && !draggingDepth) return;
+      const p = pointerNorm(e, shot);
+      depthView.setPointer(p.x, p.y);
+    });
+    shot.addEventListener("pointerdown", function (e) {
+      if (!depthOn) return;
+      if (e.pointerType === "touch" || e.pointerType === "pen") {
+        draggingDepth = true;
+        shot.setPointerCapture(e.pointerId);
+        const p = pointerNorm(e, shot);
+        depthView.setPointer(p.x, p.y);
+      }
+    });
+    shot.addEventListener("pointerup", function () {
+      draggingDepth = false;
+      if (depthOn && !tiltOn) depthView.resetPointer();
+    });
+    shot.addEventListener("pointerleave", function () {
+      if (depthOn && !draggingDepth && !tiltOn) depthView.resetPointer();
+    });
+
+    tiltBtn.addEventListener("click", function () {
+      const req = DeviceOrientationEvent.requestPermission;
+      if (typeof req === "function") {
+        req.call(DeviceOrientationEvent).then(function (state) {
+          if (state === "granted") enableTilt();
+          else toast("沒有取得傾斜權限，仍可用手指拖曳。");
+        }).catch(function () { toast("沒有取得傾斜權限，仍可用手指拖曳。"); });
+      } else {
+        enableTilt();
+      }
+    });
+  }
+
+  function enableTilt() {
+    if (tiltOn) return;
+    tiltOn = true;
+    $("tilt-btn").textContent = "傾斜已開";
+    $("tilt-btn").setAttribute("aria-pressed", "true");
+    window.addEventListener("deviceorientation", function (e) {
+      if (!depthOn || e.gamma == null) return;
+      const x = Math.max(-1, Math.min(1, e.gamma / 22));
+      const y = Math.max(-1, Math.min(1, -((e.beta || 0) - 45) / 30));
+      depthView.setPointer(x, y);
+    });
+  }
+
+  function processLabel(t) {
+    if (t < 28) return "素描";
+    if (t < 62) return "舖色";
+    if (t < 96) return "筆觸顯現";
+    return "完成";
+  }
+
+  function initProcess() {
+    const slider = $("process-slider");
+    slider.addEventListener("input", function () {
+      const t = parseFloat(slider.value);
+      $("process-stage-label").textContent = processLabel(t);
+      renderProcess();
+      applyDepthVisibility();
+    });
+  }
+
+  function renderProcess() {
+    const slider = $("process-slider");
+    const t = slider ? parseFloat(slider.value) : 100;
+    const c = $("process-fx");
+    const sketch = $("hero-sketch");
+    const block = $("hero-block");
+    const final = $("hero-img");
+    if (!c) return;
+    const shot = $("hero-shot");
+    if (t >= 99.5) {
+      c.hidden = false;
+      c.classList.remove("is-on");
+      if (shot) shot.classList.remove("is-process");
+      applyDepthVisibility();
+      return;
+    }
+    c.hidden = false;
+    c.classList.add("is-on");
+    if (shot) shot.classList.add("is-process");
+    const cssW = Math.max(1, final.clientWidth || final.naturalWidth || 800);
+    const cssH = Math.max(1, final.clientHeight || final.naturalHeight || 500);
+    const cap = 900;
+    const scale = Math.min(1, cap / cssW);
+    const w = Math.max(1, Math.round(cssW * scale));
+    const h = Math.max(1, Math.round(cssH * scale));
+    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+    const ctx = c.getContext("2d");
+    ctx.clearRect(0, 0, w, h);
+    if (t <= 45) {
+      const u = t / 45;
+      if (sketch.naturalWidth) ctx.drawImage(sketch, 0, 0, w, h);
+      ctx.globalAlpha = u;
+      if (block.naturalWidth) ctx.drawImage(block, 0, 0, w, h);
+      ctx.globalAlpha = 1;
+      return;
+    }
+    const u = (t - 45) / 55;
+    if (block.naturalWidth) ctx.drawImage(block, 0, 0, w, h);
+    if (!final.naturalWidth || !maskImg.naturalWidth) {
+      ctx.globalAlpha = u;
+      if (final.naturalWidth) ctx.drawImage(final, 0, 0, w, h);
+      ctx.globalAlpha = 1;
+      return;
+    }
+    processTmp.width = w;
+    processTmp.height = h;
+    processMask.width = w;
+    processMask.height = h;
+    const tctx = processTmp.getContext("2d");
+    const mctx = processMask.getContext("2d");
+    tctx.clearRect(0, 0, w, h);
+    tctx.drawImage(final, 0, 0, w, h);
+    mctx.clearRect(0, 0, w, h);
+    mctx.drawImage(maskImg, 0, 0, w, h);
+    const data = mctx.getImageData(0, 0, w, h);
+    const a = data.data;
+    const cutoff = u * 255;
+    for (let i = 0; i < a.length; i += 4) {
+      const v = a[i];
+      let alpha = (cutoff - (v - 16)) / 32;
+      if (alpha < 0) alpha = 0;
+      else if (alpha > 1) alpha = 1;
+      a[i] = 255;
+      a[i + 1] = 255;
+      a[i + 2] = 255;
+      a[i + 3] = (alpha * 255) | 0;
+    }
+    mctx.putImageData(data, 0, 0);
+    tctx.globalCompositeOperation = "destination-in";
+    tctx.drawImage(processMask, 0, 0);
+    tctx.globalCompositeOperation = "source-over";
+    ctx.drawImage(processTmp, 0, 0);
+  }
+
+  let lightPos = 0;
+  function initLight() {
+    const series = window.WHEAT_SERIES || [];
+    const frames = $("light-frames");
+    const stops = $("light-stops");
+    if (!frames || !series.length) return;
+    series.forEach(function (w, i) {
+      const img = document.createElement("img");
+      img.src = w.image;
+      img.alt = w.titleZh + "，" + w.year;
+      img.dataset.index = String(i);
+      frames.appendChild(img);
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = w.kicker;
+      b.addEventListener("click", function () {
+        $("light-slider").value = String((i / (series.length - 1)) * 100);
+        setLightPos(i);
+        history.replaceState(null, "", "#/light/" + w.id);
+      });
+      stops.appendChild(b);
+    });
+    $("light-slider").addEventListener("input", function () {
+      const n = series.length;
+      const x = (parseFloat($("light-slider").value) / 100) * (n - 1);
+      setLightPos(x);
+    });
+    setLightPos(0);
+  }
+
+  function setLightPos(x) {
+    const series = window.WHEAT_SERIES || [];
+    const n = series.length;
+    if (!n) return;
+    x = Math.max(0, Math.min(n - 1, x));
+    lightPos = x;
+    const i = Math.floor(x + 1e-6);
+    const f = Math.min(1, Math.max(0, x - i));
+    const imgs = $("light-frames").querySelectorAll("img");
+    imgs.forEach(function (img, k) {
+      let op = 0;
+      if (k === i) op = 1 - f;
+      if (k === i + 1) op = f;
+      if (i === n - 1 && k === i) op = 1;
+      img.style.opacity = String(op);
+    });
+    const show = (f >= 0.5 && i + 1 < n) ? series[i + 1] : series[Math.min(i, n - 1)];
+    $("light-kicker").textContent = show.kicker;
+    $("light-title-zh").textContent = show.titleZh;
+    $("light-title-en").textContent = show.titleEn;
+    $("light-meta").textContent = show.year + "　·　" + show.mediumZh + "　·　" + show.sizeZh;
+    $("light-note").textContent = show.note;
+    $("light-source").innerHTML = '<a href="' + show.sourceUrl + '" target="_blank" rel="noopener">來源：' +
+      show.sourceName + "</a>　·　" + show.license +
+      '　·　<a href="' + show.commonsUrl + '" target="_blank" rel="noopener">維基共享資源</a>';
+    $("light-stops").querySelectorAll("button").forEach(function (b, k) {
+      b.classList.toggle("is-on", series[k] === show);
+    });
+  }
+
+  function jumpLight(id) {
+    const series = window.WHEAT_SERIES || [];
+    const i = series.findIndex(function (w) { return w.id === id; });
+    if (i < 0) return;
+    $("light-slider").value = String((i / (series.length - 1)) * 100);
+    setLightPos(i);
+  }
+
 
   /* Theme */
   function applyTheme(theme) {
@@ -345,12 +654,19 @@
   });
 
   window.addEventListener("hashchange", applyHash);
-  window.addEventListener("resize", () => setHangSize(WORKS[index]));
+  window.addEventListener("resize", () => {
+    setHangSize(WORKS[index]);
+    if (depthView) depthView.resize();
+    if (parseFloat($("process-slider").value) < 99.5) renderProcess();
+  });
 
   /* init */
   renderFilters();
   renderLineup();
   renderCredits();
+  initDepth();
+  initProcess();
+  initLight();
   const savedTheme = localStorage.getItem("monet-theme") || "dark";
   applyTheme(savedTheme);
   paintWork(WORKS[index], { animate: false });
