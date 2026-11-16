@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Claude Monet｜作品集結構示範</title>
+  <meta name="description" content="以克勞德・莫奈公有領域畫作為例，示範單人畫家互動作品集的網站架構。">
+  <link rel="stylesheet" href="fonts.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <header class="nav">
+    <a class="logo" href="#gallery">
+      <span class="logo-mark">MONET</span>
+      <span class="logo-sub">作品集示範</span>
+    </a>
+    <nav class="nav-links" aria-label="主要">
+      <a href="#gallery">作品</a>
+      <a href="#studio">試掛</a>
+      <a href="#about">關於</a>
+      <a href="#contact">聯絡</a>
+    </nav>
+    <button type="button" class="theme-btn" id="theme-btn" aria-label="切換深淺色展場">
+      <span class="theme-btn-label">深色展場</span>
+    </button>
+  </header>
+
+  <section id="gallery" class="stage" aria-label="作品展示">
+    <div class="hero-visual">
+        <div class="hero-num" id="hero-num" aria-hidden="true">07</div>
+        <figure class="hero-frame">
+          <div class="hero-shot">
+          <img id="hero-img" src="07-wheatstacks.jpg" alt="短而密的筆觸畫出兩座圓頂麥堆，在田野上投下長影，斜光像是日出或日落。" width="1600" height="948">
+          <button type="button" class="zoom-btn" id="zoom-btn">放大筆觸</button>
+          </div>
+        </figure>
+        <div class="hero-titles">
+          <p class="hero-en" id="hero-en">Stacks of Wheat (End of Summer)</p>
+          <h1 class="hero-zh" id="hero-zh">麥堆（夏末）</h1>
+        </div>
+      </div>
+
+      <aside class="panel" aria-label="作品詳情">
+        <article class="card" id="card-year">
+          <h2 class="card-k">年份</h2>
+          <p class="card-v" id="meta-year">1890–91</p>
+        </article>
+        <article class="card" id="card-medium">
+          <h2 class="card-k">媒材</h2>
+          <p class="card-v" id="meta-medium">油彩、畫布</p>
+        </article>
+        <article class="card" id="card-size">
+          <h2 class="card-k">尺寸</h2>
+          <p class="card-v" id="meta-size">60 × 100.5 cm</p>
+        </article>
+        <article class="card card-story" id="card-story">
+          <h2 class="card-k">作品故事</h2>
+          <p class="card-v story" id="meta-story"></p>
+        </article>
+        <article class="card" id="card-palette">
+          <h2 class="card-k">色票</h2>
+          <div class="swatches" id="meta-palette" aria-label="從這幅畫萃取出的主要顏色"></div>
+        </article>
+        <div class="card-actions">
+          <button type="button" class="btn btn-primary" id="share-btn">分享這件作品</button>
+          <a class="btn btn-ghost" href="#contact" id="cta-btn">收藏諮詢（示範）</a>
+        </div>
+        <p class="panel-credit"><a id="meta-source" href="https://www.artic.edu/artworks/64818" target="_blank" rel="noopener">來源：芝加哥藝術博物館</a></p>
+      </aside>
+
+    <div class="dock">
+      <div class="filters" id="filters" role="tablist" aria-label="依創作時期篩選"></div>
+      <div class="lineup" id="lineup" role="listbox" aria-label="九件作品橫列，點選或用方向鍵切換"></div>
+      <p class="hint">點選或用 ← → 切換　·　選中的作品會走到主畫面前方</p>
+    </div>
+  </section>
+
+  <section id="studio" class="studio">
+    <div class="section-head">
+      <p class="eyebrow">試掛工作室　／　STUDIO</p>
+      <h2>把選中的畫，掛到牆上試試看</h2>
+      <p class="lede">對應國外設計師網站「上傳商品、放到畫面裡試」的第二頁概念。這裡不呼叫付費影像服務，改成依博物館公布的真實尺寸，把畫等比例掛在一面 4 公尺寬的虛擬牆上；可換框、換牆色，並開燈或關燈。</p>
+    </div>
+
+    <div class="studio-grid">
+      <div class="room" id="room" data-frame="thin" data-light="day">
+        <div class="room-wall" id="room-wall">
+          <figure class="hang" id="hang">
+            <img id="hang-img" src="07-wheatstacks.jpg" alt="">
+            <figcaption class="hang-label" id="hang-label">07　麥堆（夏末）　60 × 100.5 cm</figcaption>
+          </figure>
+        </div>
+        <div class="room-floor"></div>
+      </div>
+
+      <div class="studio-controls">
+        <p class="control-note">目前尺寸依芝加哥藝術博物館公布的畫心公分計算，牆寬假設為 400 cm、牆高 280 cm，僅供空間感示意，不是實境擴增。</p>
+        <div class="control-block">
+          <h3>畫框</h3>
+          <div class="chip-row" id="frame-row">
+            <button type="button" data-frame="none">無框</button>
+            <button type="button" data-frame="thin" class="is-on">細黑框</button>
+            <button type="button" data-frame="gold">金框</button>
+            <button type="button" data-frame="floater">浮動框</button>
+          </div>
+        </div>
+        <div class="control-block">
+          <h3>牆色</h3>
+          <div class="wall-colors" id="wall-colors">
+            <button type="button" data-wall="#f3efe6" data-name="展場白" class="is-on" style="background:#f3efe6" aria-label="展場白"></button>
+            <button type="button" data-wall="#e6d7c3" data-name="暖灰泥" style="background:#e6d7c3" aria-label="暖灰泥"></button>
+            <button type="button" data-wall="#2c322c" data-name="深橄欖" style="background:#2c322c" aria-label="深橄欖"></button>
+            <button type="button" data-wall="#6d7a78" data-name="鼠尾綠" style="background:#6d7a78" aria-label="鼠尾綠"></button>
+            <button type="button" data-wall="#8a5a4a" data-name="赤陶" style="background:#8a5a4a" aria-label="赤陶"></button>
+          </div>
+          <p class="wall-name" id="wall-name">展場白</p>
+        </div>
+        <div class="control-block">
+          <h3>房間光線</h3>
+          <div class="chip-row" id="light-row">
+            <button type="button" data-light="day" class="is-on">日間展場</button>
+            <button type="button" data-light="night">夜間展廳</button>
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary" id="studio-zoom">在牆上放大看筆觸</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="about" class="about">
+    <div class="section-head">
+      <p class="eyebrow">關於　／　ABOUT</p>
+      <h2>克勞德・莫奈，以及這個示範站為什麼存在</h2>
+    </div>
+    <div class="about-grid">
+      <div class="about-copy">
+        <p>本站是一份<strong>互動作品集的架構示範</strong>，用來讓人看懂「一排作品、主畫面放大、右側卡片、再加一個可自己玩的試掛區」這類網站做完後長什麼樣子。畫作全部是克勞德・莫奈（Claude Monet，1840–1926）的真跡數位圖，並註明博物館出處與授權；不是虛構畫家的作品集，也不是把原作說成站主自己的畫。</p>
+        <p>莫奈是法國印象派的開創者之一。他常畫身邊的人與最熟悉的地方：塞納河沿岸、海邊、後來在吉維尼買下的宅邸，以及反覆描繪的麥堆與睡蓮。他主張戶外寫生，也會回到畫室修改。芝加哥藝術博物館形容，只有透過系列創作，他才能畫出自己所經驗的那一瞬光與空氣。<a href="https://www.artic.edu/artists/35809/claude-monet" target="_blank" rel="noopener">來源：芝加哥藝術博物館藝術家頁</a></p>
+        <p>這個示範服務一個未來可能的教學題目：「不會寫程式，用 AI 做出國外設計師等級的互動作品集」。結構可以原封不動換成你自己的畫——只要改 <code>works.js</code> 與 <code></code> 裡的檔案。</p>
+      </div>
+      <ol class="timeline">
+        <li>
+          <span class="t-year">1840–1926</span>
+          <p>生於巴黎，逝世於吉維尼，享年 86 歲。<cite><a href="https://www.artic.edu/artists/35809/claude-monet" target="_blank" rel="noopener">芝加哥藝術博物館</a>；<a href="https://www.mdig.fr/en/discover-the-museum/explore-impressionism/artists/claude-monet-biography/" target="_blank" rel="noopener">Musée des impressionnismes Giverny</a></cite></p>
+        </li>
+        <li>
+          <span class="t-year">1874</span>
+          <p>參加第一次印象派展覽；展出的《印象・日出》後來成為這個畫派名稱的來源。<cite><a href="https://claudemonetgiverny.fr/en/decouvrir/timeline/" target="_blank" rel="noopener">吉維尼莫奈故居官方年表</a></cite></p>
+        </li>
+        <li>
+          <span class="t-year">1877</span>
+          <p>繪製聖拉查車站系列，其中數件於同年第三次印象派展覽展出。本站第 04 件即為此時期作品。<cite><a href="https://claudemonetgiverny.fr/en/decouvrir/timeline/" target="_blank" rel="noopener">吉維尼莫奈故居官方年表</a></cite></p>
+        </li>
+        <li>
+          <span class="t-year">1883 / 1890</span>
+          <p>1883 年租下吉維尼住宅，此後在此居住 43 年；1890 年買下宅邸，整理花園並新建畫室。<cite><a href="https://giverny.org/monet/biograph/" target="_blank" rel="noopener">giverny.org 年表</a>；<a href="https://claudemonetgiverny.fr/en/decouvrir/timeline/" target="_blank" rel="noopener">故居官方年表</a></cite></p>
+        </li>
+        <li>
+          <span class="t-year">1891</span>
+          <p>在巴黎 Durand-Ruel 畫廊展出 15 件麥堆作品。本站第 07 件《麥堆（夏末）》即屬此一系列。<cite><a href="https://claudemonetgiverny.fr/en/decouvrir/timeline/" target="_blank" rel="noopener">故居官方年表</a></cite></p>
+        </li>
+        <li>
+          <span class="t-year">1895 / 1903</span>
+          <p>1895 年芝加哥藝術博物館舉辦《20 Works by Claude Monet》，是莫奈在美國美術館的首次個展。1903 年該館成為第一座購藏莫奈作品的美國美術館。<cite><a href="https://www.artic.edu/exhibitions/9036/monet-and-chicago" target="_blank" rel="noopener">Monet and Chicago，芝加哥藝術博物館</a></cite></p>
+        </li>
+        <li>
+          <span class="t-year">1909 / 1922 / 1927</span>
+          <p>1909 年 Durand-Ruel 舉辦睡蓮展覽，展出 48 件。1922 年簽署將大型《睡蓮》裝飾畫捐贈法國的契約；1927 年橘園美術館依其規劃正式展出。<cite><a href="https://claudemonetgiverny.fr/en/decouvrir/timeline/" target="_blank" rel="noopener">故居官方年表</a></cite></p>
+        </li>
+        <li>
+          <span class="t-year">今日收藏</span>
+          <p>芝加哥藝術博物館現藏 33 幅莫奈油畫與 13 幅素描，是巴黎以外最大的莫奈收藏。本站九件作品皆來自該館公有領域／CC0 數位圖。<cite><a href="https://www.artic.edu/exhibitions/9036/monet-and-chicago" target="_blank" rel="noopener">Monet and Chicago</a>；<a href="https://www.artic.edu/artists/35809/claude-monet" target="_blank" rel="noopener">藝術家頁</a></cite></p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="contact" class="contact">
+    <div class="section-head">
+      <p class="eyebrow">聯絡　／　CONTACT</p>
+      <h2>收藏諮詢（示範佔位，不會送出）</h2>
+      <p class="lede">此區只是作品集常見的「委託／販售／聯絡」區塊長相。欄位已停用，按下按鈕也不會收集或寄出任何資料。</p>
+    </div>
+    <form class="demo-form" id="demo-form" action="#" method="post" onsubmit="return false;">
+      <p class="demo-banner">示範表單　·　不會送出資料</p>
+      <label>姓名
+        <input type="text" name="name" placeholder="（示範）" disabled>
+      </label>
+      <label>電子郵件
+        <input type="email" name="email" placeholder="you@example.com" disabled>
+      </label>
+      <label>想諮詢的作品
+        <input type="text" id="enquiry-work" name="work" value="07　麥堆（夏末）" disabled>
+      </label>
+      <label>訊息
+        <textarea name="message" rows="4" placeholder="此欄僅供展示版面，無法輸入。" disabled></textarea>
+      </label>
+      <button type="button" class="btn btn-primary" id="demo-submit">送出（示範）</button>
+    </form>
+  </section>
+
+  <footer class="footer" id="credits">
+    <div class="footer-grid">
+      <div>
+        <p class="logo-mark">MONET</p>
+        <p>單人畫家互動作品集結構示範。畫作：Claude Monet。數位圖來源見下列出處，授權皆為公有領域／CC0。</p>
+      </div>
+      <ul class="credit-list" id="credit-list"></ul>
+    </div>
+    <p class="footer-note">本站為靜態示範，與芝加哥藝術博物館、莫奈故居或權利相關機構無關。設計概念參考 filatov.design 一排九件、主畫面放大、右側卡片、另設可互動「試試」區的做法，內容與程式皆另行製作。字型：Instrument Sans、Chivo Mono（SIL Open Font License）。</p>
+  </footer>
+
+  <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="全螢幕看畫">
+    <button type="button" class="lb-close" id="lb-close" aria-label="關閉">關閉</button>
+    <button type="button" class="lb-nav prev" id="lb-prev" aria-label="上一件">←</button>
+    <button type="button" class="lb-nav next" id="lb-next" aria-label="下一件">→</button>
+    <div class="lb-stage" id="lb-stage">
+      <img id="lb-img" alt="">
+    </div>
+    <div class="lb-bar">
+      <p id="lb-caption"></p>
+      <div class="lb-zoom-btns">
+        <button type="button" id="lb-out" aria-label="縮小">−</button>
+        <span id="lb-zoom-label">100%</span>
+        <button type="button" id="lb-in" aria-label="放大">+</button>
+        <button type="button" id="lb-reset">重設</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="works.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
